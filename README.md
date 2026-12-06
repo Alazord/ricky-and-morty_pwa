@@ -1,34 +1,58 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Rick and Morty Explorer
 
-## Getting Started
+A Progressive Web App for browsing every character and episode from the [Rick and Morty API](https://rickandmortyapi.com/). Pages you have visited keep working offline.
 
-First, run the development server:
+## Stack
+
+- [Next.js 16](https://nextjs.org/) App Router with React 19 Server Components
+- TypeScript (strict)
+- Tailwind CSS 4
+- Data from the Rick and Morty GraphQL API, fetched on the server and cached for a day
+- A small hand-written service worker (`public/sw.js`) and a generated web app manifest (`src/app/manifest.ts`)
+- Vitest and Testing Library for tests, ESLint with `eslint-config-next`
+
+## Getting started
+
+Requires Node.js 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Scripts
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm test` | Run the tests |
+| `npm run lint` | Lint the project |
+| `npm run typecheck` | Type-check the project |
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Routes
 
-## Learn More
+| Route | Page |
+| --- | --- |
+| `/characters?name=&page=` | Character grid with search and pagination |
+| `/character/[id]` | Character details and the episodes they appear in |
+| `/episodes?name=&page=` | Episode list with search and pagination |
+| `/episode/[id]` | Episode details and its characters |
+| `/offline` | Shown when a page is opened offline before it was cached |
 
-To learn more about Next.js, take a look at the following resources:
+## Offline support
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The service worker only registers in production builds (`npm run build && npm start`). It precaches the offline page, serves build assets and images from cache, and fetches pages network-first, falling back to the cached copy and then to `/offline`. Bump `VERSION` in `public/sw.js` to clear old caches.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```
+src/
+  app/          routes, layout, manifest, loading/error/not-found states
+  components/   UI components
+  lib/          API client and URL parameter helpers
+public/         service worker, logo and app icons
+```
